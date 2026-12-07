@@ -144,7 +144,7 @@ ESP32, Arduino framework. Draw with `Color(v, v, v)`; `COLOR_ON` is full brightn
 
 ```yaml
 external_components:
-  - source: github://langerma/esphome-ikea-led-matrix@main
+  - source: github://langerma/esphome-ikea-led-matrix@master
     components: [ obegraensad_gray ]
 
 display:
