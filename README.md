@@ -130,3 +130,36 @@ display:
       it.strftime(4, 8, id(b03), "%M", id(ntp_time).now());
 
 ```
+
+## obegraensad_gray: per-pixel brightness
+
+`obegraensad_gray` drives the Obegränsad with grey levels instead of on/off.
+The LED drivers can only switch LEDs on or off, so it uses binary code
+modulation: each frame is split into bit planes, plane *k* stays lit for
+`unit_us << k`, and a hardware timer interrupt shifts in the next plane while
+the current one is lit. The approach follows
+[ph1p/ikea-led-obegraensad](https://github.com/ph1p/ikea-led-obegraensad).
+
+ESP32, Arduino framework. Draw with `Color(v, v, v)`; `COLOR_ON` is full brightness.
+
+```yaml
+external_components:
+  - source: github://langerma/esphome-ikea-led-matrix@master
+    components: [ obegraensad_gray ]
+
+display:
+  - platform: obegraensad_gray
+    latch_pin: 12
+    clock_pin: 14
+    data_pin: 27
+    bit_depth: 6        # 64 grey levels
+    unit_us: 50         # LSB plane; refresh = 1e6 / (unit_us * 63) ≈ 317 Hz
+    gamma: 2.2
+    update_interval: 50ms
+    lambda: |-
+      it.draw_pixel_at(0, 0, Color(40, 40, 40));
+```
+
+Global brightness stays on the EN pin. Run that PWM much faster than the
+shortest plane, e.g. `ledc` with `frequency: 312500Hz`, otherwise dim pixels
+shimmer. The component takes over the Arduino `SPI` bus; nothing else may use it.
